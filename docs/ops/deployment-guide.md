@@ -31,6 +31,7 @@ SQLite is intended only for development and testing.
 
 Production expectations in the current codebase:
 
+- [Linux x86-64 production profile](../../deploy/linux/README.md) with Python `3.11.18` and `deploy/linux/requirements.txt`
 - PostgreSQL backend
 - `CYTOCV_DEBUG=0`
 - strong non-default `CYTOCV_SECRET_KEY`
@@ -49,12 +50,14 @@ The repository includes:
 - `compose.yml`
 - `start.sh`
 
-These artifacts support containerized deployment, but the final environment still depends on correct `.env` provisioning and accessible media storage.
-The current `start.sh` runs `makemigrations` for `accounts` and `core` before
-`migrate` and Gunicorn. Treat that as current runtime behavior when using this
-script; controlled production deployments should still review generated
-migration changes before rollout rather than relying on startup-time migration
-generation.
+The container uses the Linux package set. Compose passes the project
+`.env` at runtime and publishes Gunicorn on loopback. Keep the file private.
+Review the migration plan before starting the web container. Its entrypoint
+applies tracked migrations with `migrate --noinput`. Generate and review new
+migrations during development. Ensure the container user (UID 10001) can
+read the weights and write to the required storage. For the optional worker,
+provide a shared PostgreSQL database and mount the same persistent media and
+cache directories into both services. The VM uses systemd independently.
 
 Optional worker startup paths:
 
@@ -67,7 +70,7 @@ Optional worker startup paths:
 
 At startup, the Django settings module:
 
-- loads `.env` values without overriding explicit process environment values
+- fills unset process variables from the root `.env`, then `cytocv/.env`. Settings marked `prefer_env_file=True` give the files precedence, including the public URL, email and quota settings. Keep a single authoritative source for each value.
 - validates database backend selection
 - validates production secret-key safety
 - configures provider auth, email, reCAPTCHA, CSP, and security headers
@@ -76,6 +79,12 @@ At startup, the Django settings module:
 
 For an already provisioned `systemd` / Nginx VM, update the existing checkout
 rather than recloning the application.
+
+Before changing the checkout, check for active uploads, analyses and the
+maintenance sweep. Preserve a verified backup of the database, media,
+configuration and previous environment. Rehearse the release in a separate
+checkout with test data. Read the [Linux release notes](../../deploy/linux/README.md)
+before switching an interpreter, package set or virtual environment symlink.
 
 If the checkout path is uncertain, locate the repository first:
 
@@ -104,19 +113,40 @@ environment:
 
 ```bash
 source cyto_cv/bin/activate
+python -m pip check
+python deploy/linux/verify_runtime.py
 cd cytocv
-python manage.py migrate
-python manage.py check
+python manage.py check --deploy --fail-level WARNING
+python manage.py migrate --plan
+python manage.py migrate --noinput
+python manage.py migrate --check
 python manage.py collectstatic --noinput
 ```
 
-Restart the supervised processes:
+After migrations, check the Django Sites record for `SITE_ID` in the deployment
+database. Use the public hostname without a scheme or path and the display
+name `CytoCV`. A new database can still contain `example.com`. Strict mode uses
+HTTPS for account links created outside a web request. Verify the resulting
+origin against the configured public URL without sending mail.
+
+```bash
+python manage.py shell -c 'from allauth.utils import build_absolute_uri
+from django.conf import settings
+if not settings.PUBLIC_BASE_URL.startswith("https://") or build_absolute_uri(None, "/signin/") != settings.PUBLIC_BASE_URL + "/signin/":
+    raise SystemExit("Check SITE_ID, the site domain, strict mode and CYTOCV_PUBLIC_BASE_URL")'
+```
+
+Restart the supervised processes, including any additional analysis service
+such as `cytocv-analysis-worker-2`. Confirm every active instance has the
+matching [systemd drop-in](../../deploy/systemd/README.md).
 
 ```bash
 sudo systemctl restart cytocv
 sudo systemctl restart cytocv-upload-prep-worker
 sudo systemctl restart cytocv-analysis-worker
 sudo systemctl restart cytocv-artifact-maintenance.timer
+systemctl list-units --all 'cytocv*'
+systemctl list-timers cytocv-artifact-maintenance.timer
 ```
 
 Validate and reload Nginx when proxy configuration or static-file handling may
@@ -291,7 +321,7 @@ Heavy upload preparation, segmentation, and statistics work should not run in pr
 After deployment:
 
 1. run migrations
-2. run `python manage.py check`
+2. run `python manage.py check --deploy --fail-level WARNING` and `python manage.py migrate --check`
 3. if worker mode is enabled, start both split worker services and the artifact-maintenance timer
 4. confirm the upload-preparation worker can process a staged upload-preparation job
 5. confirm the analysis worker can process a queued analysis batch

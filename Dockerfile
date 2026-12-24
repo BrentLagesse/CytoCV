@@ -1,44 +1,23 @@
-FROM python:3.11.5-slim
+FROM python:3.11.18-slim
 
-# Create the app directory
-RUN mkdir /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    GUNICORN_CMD_ARGS="--no-control-socket --umask 0o077"
 
-# Set the working directory
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ffmpeg libgl1 libglib2.0-0 libpq5 libsm6 libxext6 \
+    && apt-get clean && rm -r /var/lib/apt/lists/* \
+    && useradd --create-home --user-group --uid 10001 cytocv
 
-# Set environment variables
-# Prevents Python from writing pyc files to disk
-ENV PYTHONDONTWRITEBYTECODE=1
-#Prevents Python from buffering stdout and stderr
-ENV PYTHONUNBUFFERED=1
-
-# Upgrade pip
-RUN pip install --upgrade pip
-
-# Copy the Django project  and install dependencies
-COPY requirements.txt  /app/
-COPY ./start.sh /app/
-RUN chmod +x /app/start.sh
-
-
-# run this command to install all dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+COPY deploy/linux/requirements.txt /app/
+RUN python -m pip install --no-cache-dir --only-binary=:all: \
+        --no-binary=opencv-rolling-ball -r requirements.txt \
+    && python -m pip check
 
 COPY ./cytocv /app/
-
-# Expose the Django port
+COPY --chmod=755 start.sh start-worker.sh /app/
+RUN chown cytocv:cytocv /app
+USER cytocv
 EXPOSE 8000
-
-# Install system dependencies in a single layer
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ffmpeg \
-    libsm6 \
-    libxext6 \
-    && rm -rf /var/lib/apt/lists/* \
-    && apt-get clean
-
-
-
-# Run Django’s development server
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120", "cytocv.wsgi:application"]
-

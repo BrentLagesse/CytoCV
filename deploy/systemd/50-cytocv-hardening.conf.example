@@ -1,0 +1,28 @@
+# Install in each CytoCV .service.d directory. See README.md for prerequisites.
+[Service]
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+
+# Expose the checkout and its in-tree virtual environment read-only.
+BindReadOnlyPaths=/home/REPLACE_WITH_DEPLOY_USER/CytoCV
+# For a symlinked environment outside the checkout, uncomment and adapt this.
+# BindReadOnlyPaths=/home/REPLACE_WITH_DEPLOY_USER/cytocv-envs/REPLACE_WITH_ENVIRONMENT
+InaccessiblePaths=-/home/REPLACE_WITH_DEPLOY_USER/CytoCV/.git
+BindPaths=/home/REPLACE_WITH_DEPLOY_USER/CytoCV/cytocv/media
+BindPaths=/home/REPLACE_WITH_DEPLOY_USER/CytoCV/cytocv/cache
+
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+Environment="PYTHONDONTWRITEBYTECODE=1" "HOME=/tmp"
+# Merge these options with any existing GUNICORN_CMD_ARGS.
+Environment="GUNICORN_CMD_ARGS=--no-control-socket --umask 0o077"

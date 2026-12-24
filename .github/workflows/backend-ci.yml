@@ -26,6 +26,49 @@ env:
   CYTOCV_DB_BACKEND: sqlite
 
 jobs:
+  production-linux:
+    name: production-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: deploy/linux/.python-version
+          cache: pip
+          cache-dependency-path: deploy/linux/requirements.txt
+      - name: Ensure OpenCV runtime libraries
+        timeout-minutes: 5
+        run: bash .github/scripts/install-opencv-runtime-libraries.sh
+      - name: Verify the Linux deployment environment
+        run: |
+          python -m venv "$RUNNER_TEMP/cytocv"
+          source "$RUNNER_TEMP/cytocv/bin/activate"
+          python -m pip install --only-binary=:all: --no-binary=opencv-rolling-ball -r deploy/linux/requirements.txt
+          python -m pip check
+          python -m unittest discover -s deploy/linux
+          python deploy/linux/verify_runtime.py
+          echo "$RUNNER_TEMP/cytocv/bin" >> "$GITHUB_PATH"
+      - name: Check production settings with synthetic values
+        working-directory: cytocv
+        env:
+          CYTOCV_DEBUG: "0"
+          CYTOCV_ALLOWED_HOSTS: app.example.test
+          CYTOCV_DB_BACKEND: postgres
+          CYTOCV_DB_NAME: ci
+          CYTOCV_DB_USER: ci
+          CYTOCV_DB_PASSWORD: ci
+          CYTOCV_ANALYSIS_EXECUTION_MODE: worker
+          CYTOCV_AUTH_EMAIL_FROM: no-reply@example.test
+        run: |
+          export CYTOCV_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          python manage.py check --deploy --fail-level WARNING
+      - name: Test the production dependency set on isolated SQLite
+        working-directory: cytocv
+        run: python manage.py test --noinput
+
   backend-full-suite:
     name: backend-full-suite
     runs-on: ubuntu-latest

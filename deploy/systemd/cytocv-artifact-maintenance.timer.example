@@ -2,8 +2,7 @@
 Description=Run CytoCV artifact maintenance every 5 minutes
 
 [Timer]
-# Persistent timers catch up after downtime, which is useful for cleaning
-# regenerable overlay/preprocessing artifacts after deployments or reboots.
+# Run two minutes after boot and five minutes after each activation.
 OnBootSec=2min
 OnUnitActiveSec=5min
 Persistent=true

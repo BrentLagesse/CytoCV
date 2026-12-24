@@ -8,7 +8,7 @@ CytoCV is a Django-based analysis platform for DeltaVision (`.dv`) and stack TIF
 >
 > **Hosted application:** https://cytocv.uwb.edu/
 >
-> **Python:** 3.11.5  
+> **Python:** 3.11.5 for local development, 3.11.18 for the Linux VM
 > **Database:** PostgreSQL in production; SQLite for local development only  
 > **Platform:** Windows-native development and Linux-compatible deployment
 
@@ -90,7 +90,8 @@ bash scripts/local-install-windows.sh
 
 ### 2. Create and Activate the Python Environment
 
-CytoCV expects Python `3.11.5`.
+The local development profile uses Python `3.11.5`. For a production Linux
+deployment, use the [tested VM environment](deploy/linux/README.md).
 
 Create the virtual environment:
 
@@ -219,6 +220,7 @@ Research-oriented documents:
 For operational deployment material, use these documents:
 
 - General deployment guide: [docs/ops/deployment-guide.md](docs/ops/deployment-guide.md)
+- [Linux production dependencies and validation](deploy/linux/README.md)
 - PostgreSQL setup: [docs/ops/postgres-setup.md](docs/ops/postgres-setup.md)
 - Example `systemd` units: [deploy/systemd/README.md](deploy/systemd/README.md)
 - Sanitized VM deployment guide: [docs/vm-deployment-guide/README.md](docs/vm-deployment-guide/README.md)
@@ -233,7 +235,7 @@ The VM-specific documents are retained as sanitized historical maintainer notes.
 
 The following requirements are operationally significant:
 
-- Python must remain at `3.11.5` unless the scientific stack is revalidated.
+- Keep the interpreter and package pins together for each environment. Revalidate scientific results before changing either.
 - Production should use PostgreSQL, not SQLite.
 - Production should run `run_analysis_worker` as a supervised process when `CYTOCV_ANALYSIS_EXECUTION_MODE=worker`.
 - The Mask R-CNN workflow requires `deepretina_final.h5` under `cytocv/core/weights/`.

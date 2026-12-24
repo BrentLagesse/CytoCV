@@ -6,6 +6,7 @@ __pycache__/
 db.sqlite3
 media/
 cyto_cv/
+/cyto_cv
 .cytocv-local-install/
 
 # Local Python virtual environments
@@ -34,7 +35,10 @@ settings.json
 *.cfg
 
 .env
-.env.production
+.env.*
+!.env.example
+*.pgdump
+cytocv-before-flush.sql
 cytocv/.postgres-local-admin.txt
 
 # Templates

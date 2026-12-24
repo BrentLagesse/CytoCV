@@ -1,9 +1,27 @@
-__pycache__
+# Only ship the inputs needed by the Linux image.
+**
+!deploy/
+!deploy/linux/
+!deploy/linux/requirements.txt
+!start.sh
+!start-worker.sh
+!cytocv/
+!cytocv/**
+
+# Keep tracked migrations. Exclude local state even inside the source tree.
+**/.env
+**/.env.*
+**/.postgres-local-admin.txt
+**/.git
+**/__pycache__
+**/*.py[cod]
+**/*.sqlite3*
+**/*.sql
+**/*.pgdump
+**/*.log
+**/*.pem
+**/*.key
+**/*.ctl
 cytocv/media/
-cytocv/core/migrations
-cytocv/accounts/migrations
-db.sqlite3
-debug.log
-README.md
-delete.txt
-.github/
+cytocv/cache/
+cytocv/staticfiles/
