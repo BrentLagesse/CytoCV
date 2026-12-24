@@ -29,6 +29,17 @@ class DeploymentCheckTests(SimpleTestCase):
         self.assertEqual(issues(False), set())
         self.assertEqual(issues(True), {"cytocv.W001", "cytocv.W004"})
 
+    def test_deploy_warns_when_browser_protection_is_missing_or_weakened(self):
+        for change in (
+            {"MIDDLEWARE": []},
+            {"CSP_SCRIPT_SRC": ("'self'", "'unsafe-inline'")},
+            {"CSP_SCRIPT_SRC": ("'unsafe-eval'",)},
+            {"CSP_STYLE_SRC": ("'self'", "'unsafe-inline'")},
+            {"CSP_STYLE_SRC": ("*",)},
+        ):
+            with self.subTest(change=change), self.settings(**change):
+                self.assertEqual([w.id for w in production_controls(None)], ["cytocv.W005"])
+
     def test_login_limits(self):
         for override in (
             {"SECURITY_RATE_LIMIT_ENABLED": False},

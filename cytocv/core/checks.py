@@ -44,4 +44,15 @@ def production_controls(app_configs, **kwargs):
             hint="Set CYTOCV_SEGMENT_SAVE_DEBUG_ARTIFACTS=0 after diagnostics.",
             id="cytocv.W004",
         ))
+    if (
+        "core.middleware.security_headers.ContentSecurityPolicyMiddleware" not in settings.MIDDLEWARE
+        or {"'unsafe-inline'", "'unsafe-eval'", "*"}.intersection(
+            (*settings.CSP_SCRIPT_SRC, *settings.CSP_STYLE_SRC)
+        )
+    ):
+        issues.append(Warning(
+            "CytoCV's browser policy is absent or permits broad script or style execution.",
+            hint="Enable CSP middleware and use explicit script and style sources.",
+            id="cytocv.W005",
+        ))
     return issues
