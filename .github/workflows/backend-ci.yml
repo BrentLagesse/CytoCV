@@ -71,7 +71,7 @@ jobs:
 
   backend-full-suite:
     name: backend-full-suite
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
 
     steps:
@@ -130,7 +130,7 @@ jobs:
 
   targeted-regressions:
     name: targeted-regressions
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     steps:
@@ -177,7 +177,7 @@ jobs:
 
   frontend-contracts:
     name: frontend-contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     steps:
@@ -231,7 +231,7 @@ jobs:
 
   docs-and-ci-contracts:
     name: docs-and-ci-contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
