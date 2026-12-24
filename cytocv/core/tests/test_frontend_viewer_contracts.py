@@ -45,8 +45,8 @@ class FrontendViewerContractTests(TestCase):
             'id="selectCellsBackdrop"',
             'id="exportSelectionBackdrop"',
             'data-action="select-cells"',
-            'onclick="previousCell()"',
-            'onclick="nextCell()"',
+            'id="previousCellBtn"',
+            'id="nextCellBtn"',
         ):
             with self.subTest(hook=hook):
                 self.assertIn(hook, content)
@@ -110,6 +110,11 @@ class FrontendViewerContractTests(TestCase):
         display_source = static_text("js/pages/display-viewer.js")
         dashboard_source = static_text("js/pages/dashboard-viewer.js")
 
+        for name in ("previousCell", "nextCell"):
+            self.assertIn(
+                f"getElementById('{name}Btn')?.addEventListener('click', {name})",
+                display_source,
+            )
         self.assertIn("async function previousCell()", display_source)
         self.assertIn("async function nextCell()", display_source)
         self.assertNotIn('onclick="previousCell()"', dashboard_source)

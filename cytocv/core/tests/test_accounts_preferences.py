@@ -4120,7 +4120,7 @@ class ChannelVisibilityPreferenceTests(TestCase):
             html=False,
         )
         self.assertContains(response, '<span class="channel-chip', html=False)
-        self.assertContains(response, "sortablejs@1.15.0/Sortable.min.js")
+        self.assertContains(response, "sortablejs-1.15.0/Sortable.min.js")
         self.assertNotContains(response, "channel-order-chip")
         self.assertNotContains(response, "channel-order-bar")
         self.assertContains(response, "Cell Detection &amp; Inclusion", html=False)
@@ -4282,7 +4282,7 @@ class ChannelVisibilityPreferenceTests(TestCase):
         self.assertContains(response, "Keep New Changes")
         self.assertNotContains(response, 'id="cellParentageModeInline"', html=False)
         self.assertNotContains(response, 'id="cellParentageModeMount"', html=False)
-        self.assertContains(response, "sortablejs@1.15.0/Sortable.min.js")
+        self.assertContains(response, "sortablejs-1.15.0/Sortable.min.js")
         self.assertContains(response, "css/components/workflow-controls.css", html=False)
         self.assertContains(response, "css/pages/experiment.css", html=False)
         self.assertContains(response, "js/pages/experiment.js", html=False)

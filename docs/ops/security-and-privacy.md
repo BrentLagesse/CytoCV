@@ -36,6 +36,27 @@ When `SECURITY_STRICT` is enabled, CytoCV also enables:
 - SSL redirect
 - HSTS
 
+### Browser policy
+
+Use external JavaScript and CSS files. Bind controls with event listeners.
+The enforced content security policy blocks inline scripts, event handlers,
+style blocks and style attributes. Assign dynamic styles through individual
+DOM style properties. Preserve the image sources used by local previews.
+Upload errors may contain file names, so the shared renderer uses text nodes.
+
+SortableJS 1.15.0 is served from the application. The original distribution
+and MIT license are in `cytocv/core/static/vendor/sortablejs-1.15.0/`.
+For updates, verify the npm archive integrity, refresh the versioned paths
+and test drag-and-drop in the experiment and workflow settings pages.
+Only the CAPTCHA gate needs the Google reCAPTCHA script. Keep its script,
+frame and connection sources in sync when changing providers.
+
+Before deployment, run `manage.py check --deploy --fail-level WARNING`.
+Test with isolated data in a browser. Check the sign-in and signup widgets,
+admin pages, upload validation, channel ordering, both cell navigation
+buttons and CSV and Excel downloads. Check the browser console for policy
+violations. Publish the matching static assets before reloading the web app.
+
 ## Rate Limiting
 
 Rate limiting is configurable in the settings layer and enforced through dedicated security helpers. Public documentation intentionally does not publish live tuning values or deployment-specific thresholds.

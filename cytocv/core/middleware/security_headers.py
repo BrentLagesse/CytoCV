@@ -44,10 +44,8 @@ class ContentSecurityPolicyMiddleware:
             The response with security headers applied when absent.
         """
         response = self.get_response(request)
-        if not (
-            response.has_header("Content-Security-Policy")
-            or response.has_header("Content-Security-Policy-Report-Only")
-        ):
+        # A report-only policy can run alongside the enforced policy.
+        if not response.has_header("Content-Security-Policy"):
             response["Content-Security-Policy"] = self.policy
         if self.enable_headers and self.permissions_policy:
             if not response.has_header("Permissions-Policy"):
@@ -63,6 +61,8 @@ class ContentSecurityPolicyMiddleware:
         directives = {
             "default-src": _format_sources(getattr(settings, "CSP_DEFAULT_SRC", ("'self'",))),
             "script-src": _format_sources(getattr(settings, "CSP_SCRIPT_SRC", ("'self'",))),
+            "script-src-attr": "'none'",
+            "style-src-attr": "'none'",
             "style-src": _format_sources(getattr(settings, "CSP_STYLE_SRC", ("'self'",))),
             "img-src": _format_sources(getattr(settings, "CSP_IMG_SRC", ("'self'",))),
             "font-src": _format_sources(getattr(settings, "CSP_FONT_SRC", ("'self'",))),

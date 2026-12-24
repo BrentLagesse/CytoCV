@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -200,7 +201,16 @@ class RouteSurfaceRefactorTests(TestCase):
         )
 
     def test_static_frontend_javascript_does_not_embed_template_syntax(self):
+        # Adjacent closing braces are normal in the minified distribution.
+        # Verify the exact npm artifact instead of interpreting it as a template.
+        sortable = CORE_STATIC_ROOT / "vendor/sortablejs-1.15.0/Sortable.min.js"
+        self.assertEqual(
+            hashlib.sha256(sortable.read_bytes()).hexdigest(),
+            "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
+        )
         for path in CORE_STATIC_ROOT.rglob("*.js"):
+            if path == sortable:
+                continue
             source = path.read_text(encoding="utf-8")
             with self.subTest(path=path.relative_to(CORE_STATIC_ROOT)):
                 for token in ("{%", "%}", "{{", "}}"):

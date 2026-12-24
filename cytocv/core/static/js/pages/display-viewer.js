@@ -1735,6 +1735,9 @@
             }
         }
 
+        document.getElementById('previousCellBtn')?.addEventListener('click', previousCell);
+        document.getElementById('nextCellBtn')?.addEventListener('click', nextCell);
+
         // Sidebar elements
         const sidebar = document.getElementById('sidebar');
         const toggleBtn = document.getElementById('toggleSidebarBtn');
