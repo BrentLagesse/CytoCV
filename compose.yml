@@ -4,20 +4,16 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: django-docker
-    command:
-      - /bin/sh
-      - '-c'
-      - '/app/start.sh'
+    env_file: .env
+    command: ["/app/start.sh"]
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
   analysis-worker:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: django-analysis-worker
+    env_file: .env
     profiles:
       - worker
-    command:
-      - /bin/sh
-      - '-c'
-      - '/app/start-worker.sh'
+    command: ["/app/start-worker.sh"]

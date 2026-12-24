@@ -1,11 +1,9 @@
 #!/bin/bash
-set -e
+set -eu
+umask 077
 
 echo "${0}: running migrations."
-python manage.py makemigrations accounts
-python manage.py makemigrations core
-python manage.py migrate
-
+python manage.py migrate --noinput
 
 echo "${0}: starting gunicorn..."
 exec gunicorn cytocv.wsgi:application \

@@ -212,6 +212,7 @@ This is a maintainer reference. Document variable names and behavior here, but d
 - Type: enum
 - Allowed values: `none`, `optional`, `mandatory`
 - Default: `none` when debug is on, `optional` otherwise
+- Omit the setting to use the default. An explicit blank is invalid.
 - Effect: allauth email verification mode for Google/Microsoft provider accounts
 - Notes:
   - native CytoCV signup and password recovery use the application's own verification-code flow
@@ -454,6 +455,8 @@ This is a maintainer reference. Document variable names and behavior here, but d
 - Type: boolean-like string
 - Default: `1`
 - Effect: enables security rate limiting
+- Verify the effective Django setting `SECURITY_RATE_LIMIT_ENABLED` with
+  `manage.py check --deploy`. The login handler reads this setting.
 
 ### `CYTOCV_RATE_LIMIT_MODE`
 

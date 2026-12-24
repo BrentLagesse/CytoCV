@@ -47,6 +47,23 @@ class SettingsEnvironmentContractTests(SimpleTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "sqlite settings ok")
 
+    def test_account_links_without_a_request_follow_the_security_profile(self):
+        for strict, scheme in (("1", "https"), ("0", "http")):
+            with self.subTest(strict=strict):
+                result = self._run_settings_import(
+                    "import django\n"
+                    "from unittest.mock import patch\n"
+                    "django.setup()\n"
+                    "from allauth.utils import build_absolute_uri\n"
+                    "from django.contrib.sites.models import Site\n"
+                    "with patch.object(Site.objects, 'get_current', return_value=Site(domain='app.example.test')):\n"
+                    "    print(build_absolute_uri(None, '/signin/'))\n",
+                    DJANGO_SETTINGS_MODULE="cytocv.settings",
+                    CYTOCV_SECURITY_STRICT=strict,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), f"{scheme}://app.example.test/signin/")
+
     def test_production_mode_rejects_sqlite_backend(self):
         result = self._run_settings_import(
             "import cytocv.settings\n",

@@ -672,6 +672,9 @@ else:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
     SECURE_HSTS_PRELOAD = False
 
+# allauth also builds account URLs outside the context of an HTTPS request.
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https" if SECURITY_STRICT else "http"
+
 # Default segmentation parameters
 DEFAULT_SEGMENT_CONFIG = {
     "kernel_size": 5,

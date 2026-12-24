@@ -1,25 +1,46 @@
-# Example Nginx reverse-proxy fragment for CytoCV.
-#
-# Apply this on the deployed VM or whatever host actually terminates HTTP
-# traffic in front of Gunicorn. This repository does not currently own the
-# live Nginx service configuration.
-#
-# The current browser-side upload target is 80 MiB
-# (`CYTOCV_UPLOAD_BATCH_TARGET_BYTES=83886080`), so keep
-# `client_max_body_size` above that request size. `100M` is the minimum
-# documented headroom for the current default. If you intentionally raise the
-# browser upload target, raise this value too.
+# Nginx terminates public TLS directly on a dedicated CytoCV host.
+# Replace example.org, the certificate paths and the static files path.
+# Preserve any existing certificate renewal configuration.
+# Keep HTTP/2 disabled on both listeners and in the enclosing http block.
+# On shared hosts, set the same TLS policy on the default HTTPS server.
 
 server {
     listen 80;
+    listen [::]:80;
     server_name example.org;
+    server_tokens off;
+    return 301 https://example.org$request_uri;
+}
 
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name example.org;
+    server_tokens off;
+    ssl_certificate /etc/letsencrypt/live/example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.org/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Leave headroom above the 80 MiB browser upload target
+    # (CYTOCV_UPLOAD_BATCH_TARGET_BYTES=83886080). Raise both limits together.
     client_max_body_size 100M;
+
+    # Django handles access to uploaded media and results.
+    location /static/ {
+        alias /home/REPLACE_WITH_DEPLOY_USER/CytoCV/cytocv/staticfiles/;
+    }
 
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # CytoCV uses the first forwarded IP for login throttling. If a trusted
+        # load balancer precedes Nginx, configure its real IP handling first.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
+
+# For local HTTP-only development, use the second server block alone with
+# listen 127.0.0.1:8080, server_name localhost and no TLS directives.
+# Test production changes with nginx -t before reloading Nginx.
