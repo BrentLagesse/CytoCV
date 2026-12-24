@@ -4,7 +4,7 @@
 
 {% block head %}
 <link rel="stylesheet" href="{% static 'css/pages/signin.css' %}?v=frontend-modularization-20260609">
-{% if recaptcha_enabled %}
+{% if recaptcha_enabled and recaptcha_gate_mode %}
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 {% endif %}
 {% endblock head %}

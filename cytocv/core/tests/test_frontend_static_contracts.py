@@ -78,6 +78,30 @@ class FrontendStaticContractTests(SimpleTestCase):
                     self.assertNotIn("<style", lowered)
                     self.assertNotIn("style=", lowered)
 
+    def test_templates_use_external_scripts_and_event_listeners(self):
+        # Structured data emitted by Django's json_script filter is inert.
+        for path in TEMPLATE_ROOT.rglob("*.html"):
+            with self.subTest(template=path.relative_to(TEMPLATE_ROOT)):
+                source = path.read_text(encoding="utf-8")
+                self.assertNotRegex(source, r"(?i)\son[a-z]+\s*=")
+                self.assertNotRegex(source, r"(?i)\sstyle\s*=")
+                for tag in re.findall(r"(?is)<script\b[^>]*>", source):
+                    self.assertRegex(tag, r"(?i)\ssrc\s*=|\stype=[\"']application/json")
+                self.assertNotIn("cdn.jsdelivr.net", source)
+
+    def test_upload_errors_use_the_same_text_renderer_before_and_after_redirect(self):
+        for template, name in (
+            ("form/experiment.html", "experiment.js"),
+            ("pre_process.html", "pre-process-errors.js"),
+        ):
+            with self.subTest(template=template):
+                html = (TEMPLATE_ROOT / template).read_text(encoding="utf-8")
+                self.assertLess(html.index("js/shared/upload-errors.js"), html.index("js/pages/" + name))
+                self.assertIn("CytoCVUploadErrors.createMessage", static_text("js/pages/" + name))
+        renderer = static_text("js/shared/upload-errors.js")
+        self.assertIn("row.textContent = text", renderer)
+        self.assertNotIn("innerHTML", renderer)
+
     def test_shared_component_css_owns_extracted_duplicate_rules(self):
         results_css = static_text("css/components/results-viewer.css")
         dashboard_css = static_text("css/pages/dashboard.css")

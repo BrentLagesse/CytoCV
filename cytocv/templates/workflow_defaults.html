@@ -684,7 +684,7 @@
 {# workflow_defaults.js uses this payload to keep plugin/channel dependency controls in sync. #}
 <script id="pluginDependencyPayload" type="application/json">{{ plugin_dependency_payload_json|safe }}</script>
 {# Sortable powers fallback wavelength order chips; script ID/data attributes above stay stable. #}
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="{% static 'vendor/sortablejs-1.15.0/Sortable.min.js' %}"></script>
 <script src="{% static 'js/workflow_defaults.js' %}?v=channel-order-actions-20260525" defer></script>
 </div>
 {% endblock content %}

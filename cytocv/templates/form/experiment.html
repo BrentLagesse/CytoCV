@@ -293,7 +293,7 @@
 <script id="uploadAccessPolicy" type="application/json">{{ upload_access_policy_payload_json|safe }}</script>
 <script id="uploadResumePayload" type="application/json">{{ upload_resume_payload_json|safe }}</script>
 <script id="uploadPreparationConfig" type="application/json">{"batch_target_bytes": {{ upload_batch_target_bytes|default:83886080 }}, "execution_mode": "{{ upload_preparation_execution_mode|default:'worker'|escapejs }}", "workflow_defaults_url": "{% url 'experiment_workflow_defaults' %}", "upload_batch_url": "{% url 'experiment_upload_batch' %}", "upload_prepare_url": "{% url 'experiment_upload_prepare' %}"}</script>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="{% static 'vendor/sortablejs-1.15.0/Sortable.min.js' %}"></script>
 
 {# Navigation guards keep queued client-side upload state from being discarded silently. #}
 <div class="nav-exit-backdrop popup-backdrop" id="navExitBackdrop" aria-hidden="true">
@@ -338,7 +338,8 @@
 
 <div id="statsInfoTooltip" class="info-tooltip" role="tooltip" hidden></div>
 
-<script src="{% static 'js/pages/experiment.js' %}?v=metadata-driven-3plane-20260626"></script>
+<script src="{% static 'js/shared/upload-errors.js' %}?v=text-errors-20261224"></script>
+<script src="{% static 'js/pages/experiment.js' %}?v=text-errors-20261224"></script>
 
 </div>
 {% endblock content %}

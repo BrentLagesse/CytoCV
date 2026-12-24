@@ -5,11 +5,12 @@
 
 {% block head %}
 {# Error renderer reads sessionStorage entries created by the experiment upload controller. #}
-<script src="{% static 'js/pages/pre-process-errors.js' %}?v=frontend-modularization-20260609"></script>
+<script src="{% static 'js/shared/upload-errors.js' %}?v=text-errors-20261224"></script>
+<script src="{% static 'js/pages/pre-process-errors.js' %}?v=text-errors-20261224"></script>
 <link rel="stylesheet" href="{% static 'css/pages/pre-process.css' %}?v=preprocess-channel-label-nudge-20260610">
 
     <!-- Sortable.js for drag & drop -->
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="{% static 'vendor/sortablejs-1.15.0/Sortable.min.js' %}"></script>
 {% endblock head %}
 
 {% block content %}
